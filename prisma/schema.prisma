@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  credits   Int      @default(0)
+  plan      Plan     @default(FREE)
+  stripeId  String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  jobs         Job[]
+  purchases    Purchase[]
+  subscription Subscription?
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+enum Plan {
+  FREE
+  STARTER
+  PRO
+  STUDIO
+}
+
+model Job {
+  id     String    @id @default(cuid())
+  userId String
+  user   User      @relation(fields: [userId], references: [id])
+
+  status  JobStatus @default(PENDING)
+  useCase UseCase
+  quality Quality
+
+  inputUrl     String
+  outputSvgUrl String?
+  outputPngUrl String?
+
+  diagType        String?
+  diagComplexity  String?
+  diagColors      Int?
+  diagHasText     Boolean  @default(false)
+  diagHasBg       Boolean  @default(false)
+  diagHasGradient Boolean  @default(false)
+  diagHasNoise    Boolean  @default(false)
+  diagRisk        String?
+  diagRecommended Quality?
+  diagWarnings    String[]
+  diagSummary     String?
+
+  valFidelity    Int?
+  valEditability Int?
+  valPrintReady  Boolean?
+  valCutReady    Boolean?
+  valFileSize    Int?
+
+  creditsUsed  Int      @default(0)
+  processingMs Int?
+  errorMessage String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum JobStatus {
+  PENDING
+  DIAGNOSING
+  DIAGNOSED
+  PROCESSING
+  DONE
+  FAILED
+}
+
+enum UseCase {
+  LOGO
+  CAMISETA
+  ADESIVO
+  CORTE
+  SUBLIMACAO
+  PREMIUM
+}
+
+enum Quality {
+  RAPIDO
+  PROFISSIONAL
+  PREMIUM
+}
+
+model Purchase {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  stripeId  String   @unique
+  credits   Int
+  amountBRL Int
+  createdAt DateTime @default(now())
+}
+
+model Subscription {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id])
+  stripeSubId      String   @unique
+  plan             Plan
+  status           String
+  creditsPerMonth  Int
+  currentPeriodEnd DateTime
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
