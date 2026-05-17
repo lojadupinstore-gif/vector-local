@@ -24,7 +24,7 @@ Formato exato do JSON:
   "hasGradient": <true|false>,
   "hasNoise": <true|false>,
   "risk": "baixo|medio|alto",
-  "recommendedQuality": "RAPIDO|PROFISSIONAL|PREMIUM",
+  "recommendedQuality": "PADRAO|SUPERIOR",
   "compatibleUseCases": ["LOGO","CAMISETA","ADESIVO","CORTE","SUBLIMACAO","PREMIUM"],
   "incompatibleUseCases": [],
   "warnings": ["aviso 1 em português", "aviso 2 em português"],
@@ -36,7 +36,8 @@ Regras:
 - complexity BAIXA: formas simples, até 4 cores sólidas, sem fundo
 - risk ALTO se hasText=true E complexity=alta
 - CORTE incompatível se complexity=alta ou muitos detalhes finos
-- recommendedQuality=PREMIUM obrigatório se hasGradient=true E useCase não for CORTE
+- recommendedQuality=SUPERIOR obrigatório se hasGradient=true ou complexity=alta
+- recommendedQuality=PADRAO se complexity=baixa e sem gradiente
 - warnings deve listar em português simples os problemas encontrados (máx 3 avisos)
 - summary deve ser amigável e em português`
 
@@ -44,12 +45,7 @@ export async function analisarImagem(imageBase64: string, mimeType: string = "im
   const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, "")
 
   const result = await geminiVision.generateContent([
-    {
-      inlineData: {
-        data: cleanBase64,
-        mimeType,
-      },
-    },
+    { inlineData: { data: cleanBase64, mimeType } },
     DIAGNOSTICO_PROMPT,
   ])
 
@@ -60,5 +56,52 @@ export async function analisarImagem(imageBase64: string, mimeType: string = "im
     return JSON.parse(cleaned) as DiagnosticoResult
   } catch {
     throw new Error(`Gemini retornou JSON inválido: ${cleaned.slice(0, 200)}`)
+  }
+}
+
+const VALIDACAO_PROMPT = `Você é um especialista em qualidade gráfica de arquivos vetoriais para impressão profissional.
+Analise esta imagem e avalie se ela tem boa qualidade para vetorização profissional.
+
+Retorne SOMENTE um JSON válido, sem markdown, sem explicações.
+
+Formato:
+{
+  "fidelity": <0-100>,
+  "editability": <0-100>,
+  "printReady": <true|false>,
+  "cutReady": <true|false>,
+  "issues": ["aviso curto em pt-BR"]
+}
+
+Critérios:
+- fidelity < 70 = problema sério de qualidade
+- printReady=false se houver cores estourando, ruído visível, ou elementos quebrados
+- cutReady=false se houver gradientes, muitos detalhes finos ou ruído
+- issues: lista curta (máx 3), vazia se sem problemas, linguagem leiga`
+
+export async function validarSVG(imageUrl: string): Promise<{
+  fidelity: number
+  editability: number
+  printReady: boolean
+  cutReady: boolean
+  issues: string[]
+}> {
+  const response = await fetch(imageUrl)
+  if (!response.ok) throw new Error("Erro ao buscar imagem para validação")
+  const arrayBuffer = await response.arrayBuffer()
+  const base64 = Buffer.from(arrayBuffer).toString("base64")
+
+  const result = await geminiVision.generateContent([
+    { inlineData: { data: base64, mimeType: "image/png" } },
+    VALIDACAO_PROMPT,
+  ])
+
+  const text = result.response.text().trim()
+  const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim()
+
+  try {
+    return JSON.parse(cleaned)
+  } catch {
+    throw new Error(`Gemini retornou JSON inválido na validação: ${cleaned.slice(0, 200)}`)
   }
 }

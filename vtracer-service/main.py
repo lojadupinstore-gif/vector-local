@@ -5,6 +5,7 @@ import tempfile
 import os
 from PIL import Image
 import io
+from typing import Optional
 
 app = FastAPI(title="VTracer Microservice")
 
@@ -99,16 +100,42 @@ async def health():
 async def vectorize(
     file: UploadFile = File(...),
     use_case: str = Form(default="LOGO"),
-    quality: str = Form(default="PROFISSIONAL"),
+    quality: str = Form(default="PADRAO"),
+    diag_colors: Optional[int] = Form(default=None),
+    diag_complexity: Optional[str] = Form(default=None),
+    diag_has_gradient: bool = Form(default=False),
+    diag_has_noise: bool = Form(default=False),
 ):
     config = dict(CONFIGS.get(use_case.upper(), CONFIGS["LOGO"]))
 
-    if quality == "RAPIDO":
+    # Ajuste por quality
+    if quality == "PADRAO":
         config["filter_speckle"] = config["filter_speckle"] * 2
         config["color_precision"] = max(2, config["color_precision"] - 2)
-    elif quality == "PREMIUM":
-        config["filter_speckle"] = max(1, config["filter_speckle"] - 2)
-        config["color_precision"] = min(10, config["color_precision"] + 2)
+    elif quality == "SUPERIOR":
+        config["filter_speckle"] = max(1, config["filter_speckle"] - 1)
+        config["color_precision"] = min(10, config["color_precision"] + 1)
+
+    # Ajuste dinâmico baseado no diagnóstico Gemini
+    if diag_colors is not None:
+        if diag_colors <= 4:
+            config["color_precision"] = max(2, min(4, config["color_precision"]))
+        elif diag_colors >= 12:
+            config["color_precision"] = min(10, config["color_precision"] + 2)
+
+    if diag_complexity == "alta":
+        config["filter_speckle"] = max(1, config["filter_speckle"] - 1)
+        config["layer_difference"] = max(4, config["layer_difference"] - 4)
+    elif diag_complexity == "baixa":
+        config["filter_speckle"] = config["filter_speckle"] + 2
+        config["layer_difference"] = config["layer_difference"] + 8
+
+    if diag_has_noise:
+        config["filter_speckle"] = config["filter_speckle"] + 3
+
+    if diag_has_gradient and use_case.upper() not in ("CORTE",):
+        config["color_precision"] = min(10, config["color_precision"] + 1)
+        config["layer_difference"] = max(4, config["layer_difference"] - 2)
 
     content = await file.read()
     tmp_input_path = None

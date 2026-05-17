@@ -1,6 +1,18 @@
 import type { UseCase, Quality } from "@/types"
 
-export async function vectorizeImage(imageUrl: string, useCase: UseCase, quality: Quality): Promise<string> {
+interface DiagData {
+  colors?: number | null
+  complexity?: string | null
+  hasGradient?: boolean
+  hasNoise?: boolean
+}
+
+export async function vectorizeImage(
+  imageUrl: string,
+  useCase: UseCase,
+  quality: Quality,
+  diag?: DiagData
+): Promise<string> {
   const vtracerUrl = process.env.VTRACER_SERVICE_URL
   if (!vtracerUrl) throw new Error("VTRACER_SERVICE_URL não configurada")
 
@@ -12,6 +24,13 @@ export async function vectorizeImage(imageUrl: string, useCase: UseCase, quality
   formData.append("file", imageBlob, "image.png")
   formData.append("use_case", useCase)
   formData.append("quality", quality)
+
+  if (diag) {
+    if (diag.colors != null) formData.append("diag_colors", String(diag.colors))
+    if (diag.complexity) formData.append("diag_complexity", diag.complexity)
+    formData.append("diag_has_gradient", String(diag.hasGradient ?? false))
+    formData.append("diag_has_noise", String(diag.hasNoise ?? false))
+  }
 
   const response = await fetch(`${vtracerUrl}/vectorize`, {
     method: "POST",

@@ -10,9 +10,9 @@ import { toast } from "sonner"
 import type { User, Purchase, Subscription } from "@/types"
 
 const PLAN_FEATURES: Record<string, string[]> = {
-  STARTER: ["50 créditos/mês", "Downloads por 90 dias", "Suporte por email"],
-  PRO: ["150 créditos/mês", "Downloads por 90 dias", "Suporte prioritário", "API access"],
-  STUDIO: ["400 créditos/mês", "Downloads ilimitados", "Suporte dedicado", "API access", "White-label"],
+  ESSENCIAL: ["40 créditos/mês", "Downloads por 90 dias", "Suporte por email"],
+  PRO: ["100 créditos/mês", "Downloads por 90 dias", "Suporte prioritário", "API access"],
+  STUDIO: ["250 créditos/mês", "Downloads ilimitados", "Suporte dedicado", "API access", "White-label"],
 }
 
 interface CreditosContentProps {
@@ -112,7 +112,7 @@ export function CreditosContent({ user, purchases, subscription }: CreditosConte
           </div>
         ) : (
           <div className="grid md:grid-cols-3 gap-4">
-            {(["STARTER", "PRO", "STUDIO"] as const).map((planName) => {
+            {(["ESSENCIAL", "PRO", "STUDIO"] as const).map((planName) => {
               const plan = PLANS[planName]
               const isPro = planName === "PRO"
               const isActive = subscription?.plan === planName

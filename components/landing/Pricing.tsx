@@ -8,9 +8,9 @@ import { Badge } from "@/components/ui/badge"
 import { CREDIT_PACKS, PLANS, formatBRL } from "@/lib/credits"
 
 const PLAN_FEATURES: Record<string, string[]> = {
-  STARTER: ["50 créditos/mês", "Downloads por 90 dias", "Todos os casos de uso", "Suporte por email"],
-  PRO: ["150 créditos/mês", "Downloads por 90 dias", "Todos os casos de uso", "Suporte prioritário", "API access"],
-  STUDIO: ["400 créditos/mês", "Downloads ilimitados", "Todos os casos de uso", "Suporte dedicado", "API access", "White-label"],
+  ESSENCIAL: ["40 créditos/mês", "Downloads por 90 dias", "Todos os casos de uso", "Suporte por email"],
+  PRO: ["100 créditos/mês", "Downloads por 90 dias", "Todos os casos de uso", "Suporte prioritário", "API access"],
+  STUDIO: ["250 créditos/mês", "Downloads ilimitados", "Todos os casos de uso", "Suporte dedicado", "API access", "White-label"],
 }
 
 export function LandingPricing() {
@@ -56,7 +56,7 @@ export function LandingPricing() {
         </div>
       ) : (
         <div className="grid md:grid-cols-3 gap-6">
-          {(["STARTER", "PRO", "STUDIO"] as const).map((planName) => {
+          {(["ESSENCIAL", "PRO", "STUDIO"] as const).map((planName) => {
             const plan = PLANS[planName]
             const isPro = planName === "PRO"
             return (

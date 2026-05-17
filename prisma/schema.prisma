@@ -97,6 +97,7 @@ model Job {
   valPrintReady  Boolean?
   valCutReady    Boolean?
   valFileSize    Int?
+  valIssues      String[] @default([])
 
   creditsUsed  Int      @default(0)
   processingMs Int?
@@ -125,9 +126,8 @@ enum UseCase {
 }
 
 enum Quality {
-  RAPIDO
-  PROFISSIONAL
-  PREMIUM
+  PADRAO
+  SUPERIOR
 }
 
 model Purchase {

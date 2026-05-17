@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { vectorizeImage } from "@/lib/vectorizer"
 import { uploadToCloudinary } from "@/lib/cloudinary"
+import { validarSVG } from "@/lib/gemini"
 import { CREDIT_COSTS } from "@/lib/credits"
 import { sendJobDoneEmail, sendJobFailedEmail, sendLowCreditsEmail } from "@/lib/resend"
 import { z } from "zod"
@@ -10,7 +11,7 @@ import type { Quality } from "@/types"
 
 const schema = z.object({
   jobId: z.string(),
-  quality: z.enum(["RAPIDO", "PROFISSIONAL", "PREMIUM"]),
+  quality: z.enum(["PADRAO", "SUPERIOR"]),
 })
 
 export async function POST(req: NextRequest) {
@@ -41,7 +42,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Créditos insuficientes" }, { status: 402 })
   }
 
-  // Debitar créditos antes de processar
   await prisma.user.update({
     where: { id: userId },
     data: { credits: { decrement: creditCost } },
@@ -53,7 +53,12 @@ export async function POST(req: NextRequest) {
   })
 
   try {
-    const svgString = await vectorizeImage(job.inputUrl, job.useCase, quality as Quality)
+    const svgString = await vectorizeImage(job.inputUrl, job.useCase, quality as Quality, {
+      colors: job.diagColors,
+      complexity: job.diagComplexity,
+      hasGradient: job.diagHasGradient,
+      hasNoise: job.diagHasNoise,
+    })
 
     const uploadResult = await uploadToCloudinary(Buffer.from(svgString).toString("base64"), {
       folder: "vectorfy/outputs",
@@ -61,12 +66,28 @@ export async function POST(req: NextRequest) {
       resource_type: "raw",
     })
 
+    // Validação pós-SVG apenas para qualidade SUPERIOR
+    // Usa inputUrl como referência de qualidade da imagem fonte
+    let validation = null
+    if (quality === "SUPERIOR") {
+      try {
+        validation = await validarSVG(job.inputUrl)
+      } catch (e) {
+        console.error(JSON.stringify({ event: "validacao_gemini_error", jobId, error: String(e) }))
+      }
+    }
+
     const updated = await prisma.job.update({
       where: { id: jobId },
       data: {
         status: "DONE",
         outputSvgUrl: uploadResult.secure_url,
         processingMs: Date.now() - start,
+        valFidelity: validation?.fidelity ?? null,
+        valEditability: validation?.editability ?? null,
+        valPrintReady: validation?.printReady ?? null,
+        valCutReady: validation?.cutReady ?? null,
+        valIssues: validation?.issues ?? [],
       },
     })
 
@@ -74,15 +95,13 @@ export async function POST(req: NextRequest) {
     if (updatedUser && updatedUser.credits < 3 && user.email) {
       sendLowCreditsEmail(user.email, updatedUser.credits).catch(console.error)
     }
-
     if (user.email) {
       sendJobDoneEmail(user.email, jobId).catch(console.error)
     }
 
-    console.log(JSON.stringify({ event: "vetorizar_done", jobId, userId, ms: Date.now() - start }))
+    console.log(JSON.stringify({ event: "vetorizar_done", jobId, userId, quality, ms: Date.now() - start }))
     return NextResponse.json({ job: updated })
   } catch (error) {
-    // Devolver créditos em caso de falha
     await prisma.user.update({
       where: { id: userId },
       data: { credits: { increment: creditCost } },

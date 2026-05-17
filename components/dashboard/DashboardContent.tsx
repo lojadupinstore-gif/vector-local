@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import React from "react"
-import { Plus, Download, Loader2, CheckCircle, XCircle, Clock, Zap } from "lucide-react"
+import { Plus, Download, Loader2, CheckCircle, XCircle, Clock, Zap, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -51,6 +51,25 @@ export function DashboardContent({ user, jobs: initialJobs }: DashboardContentPr
       if (!res.ok) throw new Error(data.error)
       setCurrentJob(data.job)
       setDiagnostico(data.diagnostico)
+    } catch (err) {
+      toast.error(String(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleReprocessar(jobId: string) {
+    setLoading(true)
+    try {
+      const res = await fetch("/api/vetorizar/reprocessar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jobId }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+      toast.success("Reprocessamento concluído!")
+      setJobs(jobs.map((j) => (j.id === jobId ? data.job : j)))
     } catch (err) {
       toast.error(String(err))
     } finally {
@@ -169,6 +188,51 @@ export function DashboardContent({ user, jobs: initialJobs }: DashboardContentPr
                           Baixar SVG
                         </a>
                       </Button>
+                    )}
+                    {job.quality === "SUPERIOR" && job.valFidelity != null && (
+                      <div className="mt-1 p-3 rounded-lg border border-zinc-700 bg-zinc-900/50">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-medium text-zinc-300">Auditoria de qualidade</span>
+                          <span className={`text-xs font-semibold ${
+                            job.valFidelity >= 80 ? "text-green-400" :
+                            job.valFidelity >= 60 ? "text-amber-400" :
+                            "text-red-400"
+                          }`}>
+                            {job.valFidelity}/100
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1 mb-2">
+                          {job.valPrintReady && (
+                            <span className="px-1.5 py-0.5 bg-green-900/50 text-green-400 text-[10px] rounded border border-green-800">
+                              ✓ Impressão
+                            </span>
+                          )}
+                          {job.valCutReady && (
+                            <span className="px-1.5 py-0.5 bg-green-900/50 text-green-400 text-[10px] rounded border border-green-800">
+                              ✓ Corte
+                            </span>
+                          )}
+                        </div>
+                        {job.valIssues && job.valIssues.length > 0 && (
+                          <>
+                            <ul className="text-[10px] text-zinc-500 list-disc list-inside mb-2">
+                              {job.valIssues.map((issue, i) => (
+                                <li key={i}>{issue}</li>
+                              ))}
+                            </ul>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="w-full text-xs"
+                              disabled={loading}
+                              onClick={() => handleReprocessar(job.id)}
+                            >
+                              <RefreshCw className="w-3 h-3" />
+                              Reprocessar (+1 crédito)
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     )}
                     {job.status === "FAILED" && (
                       <p className="text-red-400 text-xs">{job.errorMessage ?? "Erro desconhecido"}</p>

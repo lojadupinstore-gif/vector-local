@@ -1,51 +1,57 @@
-// Links de checkout gerados no painel da Cakto
-// Cada produto tem um link fixo. Passamos external_reference via query string.
-
 export const CREDIT_PACKS = [
   {
     id: "pack_10",
     credits: 10,
-    priceBRL: 29.9,
+    priceBRL: 9.9,
     label: "10 créditos",
+    pricePerCredit: 0.99,
     checkoutUrl: process.env.CAKTO_URL_PACK10!,
   },
   {
     id: "pack_30",
     credits: 30,
-    priceBRL: 59.9,
+    priceBRL: 24.9,
     label: "30 créditos",
+    pricePerCredit: 0.83,
     checkoutUrl: process.env.CAKTO_URL_PACK30!,
   },
   {
-    id: "pack_100",
-    credits: 100,
-    priceBRL: 149.9,
-    label: "100 créditos",
-    checkoutUrl: process.env.CAKTO_URL_PACK100!,
+    id: "pack_50",
+    credits: 50,
+    priceBRL: 39.9,
+    label: "50 créditos",
+    pricePerCredit: 0.8,
+    checkoutUrl: process.env.CAKTO_URL_PACK50!,
   },
 ] as const
 
 export const SUBSCRIPTION_PLANS = [
   {
-    key: "STARTER",
-    credits: 50,
-    priceBRL: 47.9,
-    label: "Starter",
-    checkoutUrl: process.env.CAKTO_URL_STARTER!,
+    key: "ESSENCIAL",
+    credits: 40,
+    priceBRL: 24.9,
+    label: "Essencial",
+    pricePerCredit: 0.62,
+    checkoutUrl: process.env.CAKTO_URL_ESSENCIAL!,
+    highlight: false,
   },
   {
     key: "PRO",
-    credits: 150,
-    priceBRL: 89.9,
+    credits: 100,
+    priceBRL: 44.9,
     label: "Pro",
+    pricePerCredit: 0.45,
     checkoutUrl: process.env.CAKTO_URL_PRO!,
+    highlight: true,
   },
   {
     key: "STUDIO",
-    credits: 400,
-    priceBRL: 169.9,
+    credits: 250,
+    priceBRL: 89.9,
     label: "Studio",
+    pricePerCredit: 0.36,
     checkoutUrl: process.env.CAKTO_URL_STUDIO!,
+    highlight: false,
   },
 ] as const
 

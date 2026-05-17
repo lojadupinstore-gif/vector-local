@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
         userId: userId ?? "anonymous",
         status: "DIAGNOSING",
         useCase: useCase as UseCase,
-        quality: "PROFISSIONAL",
+        quality: "PADRAO",
         inputUrl: uploadResult.secure_url,
       },
     })
