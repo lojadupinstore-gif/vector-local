@@ -26,13 +26,13 @@ export function CreditosContent({ user, purchases, subscription }: CreditosConte
   const [loading, setLoading] = useState<string | null>(null)
 
   async function handleComprar(packId?: string, planId?: string) {
-    const key = packId ?? planId ?? ""
-    setLoading(key)
+    const productId = packId ?? planId ?? ""
+    setLoading(productId)
     try {
-      const res = await fetch("/api/creditos/comprar", {
+      const res = await fetch("/api/creditos/checkout-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packId, planId }),
+        body: JSON.stringify({ productId }),
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error)
