@@ -1,8 +1,11 @@
 services:
   - type: web
     name: vectorfy-vtracer
-    env: python
+    runtime: python
+    rootDir: vtracer-service
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     plan: free
-    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
