@@ -1,11 +1,15 @@
 import { Resend } from "resend"
 
-export const resend = new Resend(process.env.RESEND_API_KEY)
+let _resend: Resend | null = null
+export function getResend() {
+  if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY)
+  return _resend
+}
 
 const FROM = "VectorFy <noreply@vectorfy.app>"
 
 export async function sendWelcomeEmail(to: string, name: string) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: "Bem-vindo ao VectorFy — seu crédito grátis está esperando",
@@ -14,7 +18,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
 }
 
 export async function sendLowCreditsEmail(to: string, credits: number) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: "Seus créditos estão acabando",
@@ -23,7 +27,7 @@ export async function sendLowCreditsEmail(to: string, credits: number) {
 }
 
 export async function sendJobDoneEmail(to: string, jobId: string) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: "Seu vetor está pronto para download",
@@ -32,7 +36,7 @@ export async function sendJobDoneEmail(to: string, jobId: string) {
 }
 
 export async function sendJobFailedEmail(to: string) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: "Algo deu errado — seus créditos foram devolvidos",
@@ -41,7 +45,7 @@ export async function sendJobFailedEmail(to: string) {
 }
 
 export async function sendMonthlyRenewalEmail(to: string, credits: number) {
-  return resend.emails.send({
+  return getResend().emails.send({
     from: FROM,
     to,
     subject: `Seus ${credits} créditos foram renovados`,
