@@ -5,14 +5,14 @@ import { Check } from "lucide-react"
 import { CREDIT_PACKS, PLANS, formatBRL } from "@/lib/credits"
 
 const PLAN_FEATURES: Record<string, string[]> = {
-  ESSENCIAL: [
+  STARTER: [
     "Histórico por 90 dias",
     "Presets por finalidade",
     "SVG + PNG transparente",
     "Cancele quando quiser",
   ],
   PRO: [
-    "Tudo do Essencial",
+    "Tudo do Starter",
     "Prioridade no processamento",
     "Auditoria de qualidade por IA",
     "Suporte com prioridade",
@@ -26,7 +26,7 @@ const PLAN_FEATURES: Record<string, string[]> = {
 }
 
 const PLAN_LABELS: Record<string, string> = {
-  ESSENCIAL: "Essencial",
+  STARTER: "Starter",
   PRO: "Pro",
   STUDIO: "Studio",
 }
@@ -186,29 +186,23 @@ export function LandingPricing() {
 
             {/* Pack rows */}
             {CREDIT_PACKS.map((pack, i) => {
-              const isHot = i === 1
+              const isHot = pack.hot
+              const unitPrice = pack.credits === 1
+                ? pack.priceBRL
+                : Math.round(pack.priceBRL / pack.credits)
               return (
                 <div
                   key={pack.id}
                   className="grid items-center gap-6 px-7 py-[22px]"
                   style={{
                     gridTemplateColumns: "1fr auto auto",
-                    borderBottom:
-                      i < CREDIT_PACKS.length - 1 ? "1px solid var(--line)" : "none",
-                    background: isHot
-                      ? "linear-gradient(90deg,var(--amber-soft),transparent)"
-                      : undefined,
+                    borderBottom: i < CREDIT_PACKS.length - 1 ? "1px solid var(--line)" : "none",
+                    background: isHot ? "linear-gradient(90deg,var(--amber-soft),transparent)" : undefined,
                   }}
                 >
                   <div>
-                    <span
-                      style={{
-                        fontFamily: "var(--font-syne)",
-                        fontWeight: 600,
-                        fontSize: "17px",
-                      }}
-                    >
-                      {pack.credits} créditos
+                    <span style={{ fontFamily: "var(--font-syne)", fontWeight: 600, fontSize: "17px" }}>
+                      {pack.label ?? `${pack.credits} créditos`}
                       {isHot && (
                         <span
                           className="ml-2.5 align-middle"
@@ -228,33 +222,14 @@ export function LandingPricing() {
                         </span>
                       )}
                     </span>
-                    <span
-                      className="block mt-0.5"
-                      style={{ fontSize: "13px", color: "var(--text-3)" }}
-                    >
-                      {formatBRL(Math.round(pack.priceBRL / pack.credits))}/crédito
+                    <span className="block mt-0.5" style={{ fontSize: "13px", color: "var(--text-3)" }}>
+                      {pack.desc ?? `${formatBRL(unitPrice)}/crédito`}
                     </span>
                   </div>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-jetbrains-mono)",
-                      fontSize: "12px",
-                      color: "var(--text-3)",
-                      letterSpacing: ".08em",
-                    }}
-                  >
-                    {formatBRL(Math.round(pack.priceBRL / pack.credits))}/un
+                  <span style={{ fontFamily: "var(--font-jetbrains-mono)", fontSize: "12px", color: "var(--text-3)", letterSpacing: ".08em" }}>
+                    {pack.credits === 1 ? "UNIDADE" : `${formatBRL(unitPrice)}/un`}
                   </span>
-                  <span
-                    style={{
-                      fontFamily: "var(--font-syne)",
-                      fontSize: "22px",
-                      fontWeight: 700,
-                      color: "var(--text)",
-                      minWidth: "100px",
-                      textAlign: "right",
-                    }}
-                  >
+                  <span style={{ fontFamily: "var(--font-syne)", fontSize: "22px", fontWeight: 700, color: "var(--text)", minWidth: "100px", textAlign: "right" }}>
                     {formatBRL(pack.priceBRL)}
                   </span>
                 </div>
@@ -267,7 +242,7 @@ export function LandingPricing() {
         {tab === "assinatura" && (
           <>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-[18px]">
-              {(["ESSENCIAL", "PRO", "STUDIO"] as const).map((planName) => {
+              {(["STARTER", "PRO", "STUDIO"] as const).map((planName) => {
                 const plan = PLANS[planName]
                 const isPro = planName === "PRO"
                 return (

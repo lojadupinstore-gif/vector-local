@@ -12,6 +12,7 @@ import { LandingGuarantee } from "@/components/landing/Guarantee"
 import { LandingFAQ } from "@/components/landing/FAQ"
 import { LandingCTA } from "@/components/landing/CTA"
 import { LandingFooter } from "@/components/landing/Footer"
+import { ScrollReveal } from "@/components/landing/ScrollReveal"
 
 export default function HomePage() {
   return (
@@ -20,16 +21,18 @@ export default function HomePage() {
       <main>
         <LandingHero />
         <LandingStrip />
-        <LandingComparison />
-        <LandingProblem />
-        <LandingHowItWorks />
-        <LandingUseCases />
-        <LandingDiagnostico />
-        <LandingTestimonials />
-        <LandingPricing />
-        <LandingGuarantee />
-        <LandingFAQ />
-        <LandingCTA />
+        <ScrollReveal>
+          <LandingComparison />
+          <LandingProblem />
+          <LandingHowItWorks />
+          <LandingUseCases />
+          <LandingDiagnostico />
+          <LandingTestimonials />
+          <LandingPricing />
+          <LandingGuarantee />
+          <LandingFAQ />
+          <LandingCTA />
+        </ScrollReveal>
       </main>
       <LandingFooter />
     </>

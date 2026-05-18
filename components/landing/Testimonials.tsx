@@ -1,3 +1,5 @@
+import Image from "next/image"
+
 const TESTIMONIALS = [
   {
     quote:
@@ -132,6 +134,27 @@ export function LandingTestimonials() {
                   </div>
                 </div>
               </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Proof gallery */}
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-[14px] mt-[48px]"
+        >
+          {["/proof-1.png", "/proof-2.png", "/proof-new.png"].map((src) => (
+            <div
+              key={src}
+              className="rounded-[14px] overflow-hidden"
+              style={{ border: "1px solid var(--line)", background: "var(--bg-2)", aspectRatio: "4/3", position: "relative" }}
+            >
+              <Image
+                src={src}
+                alt="Prova de resultado"
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                style={{ objectFit: "cover" }}
+              />
             </div>
           ))}
         </div>
