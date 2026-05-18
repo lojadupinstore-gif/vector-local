@@ -1,3 +1,11 @@
+"use client"
+
+import { useState } from "react"
+import { Uploader } from "@/components/vetorizador/Uploader"
+import { DiagnosticoResult } from "@/components/vetorizador/DiagnosticoResult"
+import { toast } from "sonner"
+import type { UseCase, DiagnosticoResult as Diag, Job } from "@/types"
+
 const CHECKS = [
   {
     text: (
@@ -68,8 +76,31 @@ function CheckIcon() {
 }
 
 export function LandingDiagnostico() {
+  const [loading, setLoading] = useState(false)
+  const [diagnostico, setDiagnostico] = useState<Diag | null>(null)
+  const [job, setJob] = useState<Job | null>(null)
+
+  async function handleDiagnostico(imageBase64: string, useCase: UseCase) {
+    setLoading(true)
+    try {
+      const res = await fetch("/api/diagnostico", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64, useCase }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error)
+      setJob(data.job)
+      setDiagnostico(data.diagnostico)
+    } catch (err) {
+      toast.error(String(err))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
-    <section style={{ padding: "120px 0" }}>
+    <section id="diag" style={{ padding: "120px 0" }}>
       <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "0 28px" }}>
         <div
           className="rounded-[24px] p-16 relative overflow-hidden"
@@ -95,7 +126,7 @@ export function LandingDiagnostico() {
           />
 
           <div
-            className="grid grid-cols-1 md:grid-cols-2 gap-[60px] items-center relative"
+            className="grid grid-cols-1 md:grid-cols-2 gap-[60px] items-start relative"
             style={{ zIndex: 2 }}
           >
             {/* Left */}
@@ -109,7 +140,7 @@ export function LandingDiagnostico() {
                   color: "var(--amber)",
                 }}
               >
-                // 06 — Diagnóstico gratuito
+                // Diagnóstico gratuito
               </span>
 
               <h2
@@ -142,129 +173,55 @@ export function LandingDiagnostico() {
                 ))}
               </ul>
 
-              <div className="mt-9">
-                <a
-                  href="#hero"
-                  className="inline-flex items-center gap-2.5 rounded-full font-semibold text-[15px] transition-all hover:-translate-y-px"
-                  style={{
-                    padding: "18px 30px",
-                    background: "var(--amber)",
-                    color: "#1A1306",
-                  }}
-                >
-                  Analisar minha arte agora
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M5 12h14m-6-6 6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-                <p
-                  className="mt-3.5"
-                  style={{
-                    fontFamily: "var(--font-jetbrains-mono)",
-                    fontSize: "11px",
-                    color: "var(--text-3)",
-                    letterSpacing: ".08em",
-                  }}
-                >
-                  Sem cadastro · análise ilimitada
-                </p>
-              </div>
+              <p
+                className="mt-7"
+                style={{
+                  fontFamily: "var(--font-jetbrains-mono)",
+                  fontSize: "11px",
+                  color: "var(--text-3)",
+                  letterSpacing: ".08em",
+                }}
+              >
+                Sem cadastro · análise ilimitada
+              </p>
             </div>
 
-            {/* Right: mock terminal card */}
-            <div
-              aria-hidden
-              className="rounded-[14px] p-5.5"
-              style={{
-                border: "1px solid var(--line-2)",
-                background: "rgba(0,0,0,.4)",
-                fontFamily: "var(--font-jetbrains-mono)",
-                fontSize: "13px",
-                padding: "22px",
-              }}
-            >
-              <div
-                className="flex justify-between mb-3.5 pb-3"
-                style={{
-                  fontSize: "10px",
-                  letterSpacing: ".2em",
-                  color: "var(--text-3)",
-                  textTransform: "uppercase",
-                  borderBottom: "1px solid var(--line)",
-                }}
-              >
-                <span>VECTORFY / DIAGNOSE</span>
-                <span style={{ color: "var(--amber)" }}>● OK</span>
-              </div>
-
-              {[
-                ["Arquivo", "arte-camiseta.png"],
-                ["Dimensão", "2400 × 2400px"],
-                ["Tipo detectado", "Ilustração"],
-                ["Cores únicas", "14"],
-                ["Fundo", "Transparente"],
-              ].map(([k, v]) => (
-                <div
-                  key={k}
-                  className="flex justify-between py-1.5"
-                  style={{ color: "var(--text-2)" }}
-                >
-                  <span>{k}</span>
-                  <span style={{ color: "var(--text)" }}>{v}</span>
-                </div>
-              ))}
-
-              <div className="flex justify-between py-1.5" style={{ color: "var(--text-2)" }}>
-                <span>Aviso</span>
-                <span style={{ color: "var(--amber)" }}>texto fino em 8pt</span>
-              </div>
-
-              <div className="flex justify-between py-1.5" style={{ color: "var(--text-2)" }}>
-                <span>Destino</span>
-                <span style={{ color: "var(--text)" }}>Camiseta (DTF)</span>
-              </div>
-
-              <div
-                className="flex justify-between py-3.5 mt-3"
-                style={{
-                  borderTop: "1px solid var(--line)",
-                  color: "var(--text-2)",
-                }}
-              >
-                <span>Compatibilidade</span>
-                <span style={{ color: "var(--amber)" }}>86 / 100</span>
-              </div>
-
-              <div
-                className="h-1.5 rounded-full overflow-hidden"
-                style={{ background: "#1A1A1D" }}
-              >
-                <div
-                  style={{
-                    height: "100%",
-                    width: "86%",
-                    background: "linear-gradient(90deg,var(--amber),var(--amber-2))",
-                    borderRadius: "99px",
-                  }}
-                />
-              </div>
-
-              <div
-                className="mt-3.5 uppercase"
-                style={{
-                  fontSize: "11px",
-                  letterSpacing: ".15em",
-                  color: "var(--text-3)",
-                }}
-              >
-                Recomendado: Crédito Superior
-              </div>
+            {/* Right — real tool */}
+            <div>
+              {!diagnostico ? (
+                <Uploader onDiagnostico={handleDiagnostico} loading={loading} />
+              ) : (
+                <>
+                  <DiagnosticoResult
+                    job={job!}
+                    diagnostico={diagnostico}
+                    userCredits={0}
+                    onConfirm={() => {
+                      toast.info("Faça login para vetorizar e baixar o arquivo.")
+                      window.location.href = "/login"
+                    }}
+                    onBuyCredits={() => {
+                      window.location.href = "/login"
+                    }}
+                  />
+                  <button
+                    onClick={() => {
+                      setDiagnostico(null)
+                      setJob(null)
+                    }}
+                    className="mt-5 text-sm transition-colors"
+                    style={{ color: "var(--text-3)" }}
+                    onMouseEnter={(e) =>
+                      ((e.currentTarget as HTMLElement).style.color = "var(--text-2)")
+                    }
+                    onMouseLeave={(e) =>
+                      ((e.currentTarget as HTMLElement).style.color = "var(--text-3)")
+                    }
+                  >
+                    ← Enviar outra imagem
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>

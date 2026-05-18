@@ -1,244 +1,238 @@
 "use client"
 
-import { useState } from "react"
-import { Uploader } from "@/components/vetorizador/Uploader"
-import { DiagnosticoResult } from "@/components/vetorizador/DiagnosticoResult"
-import { toast } from "sonner"
-import type { UseCase, DiagnosticoResult as Diag, Job } from "@/types"
+import { useState, useRef, useEffect } from "react"
+
+const CHIPS = [
+  {
+    key: "camiseta",
+    label: "Camiseta",
+    icon: (
+      <svg className="hero-chip-ico" viewBox="0 0 24 24" fill="none">
+        <path d="M7 4 4 7v13h16V7l-3-3-2 2h-6L7 4z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
+    art: (
+      <svg width="150" height="150" viewBox="0 0 160 160" fill="none">
+        <path d="M 56 38 L 20 52 L 30 74 L 50 68 L 50 148 L 110 148 L 110 68 L 130 74 L 140 52 L 104 38 Q 80 22 56 38 Z" stroke="#F59E0B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M 64 42 Q 80 62 96 42" stroke="#F59E0B" strokeWidth="2.5" fill="none" />
+      </svg>
+    ),
+  },
+  {
+    key: "logo",
+    label: "Logo",
+    icon: (
+      <svg className="hero-chip-ico" viewBox="0 0 24 24" fill="none">
+        <path d="m4 12 8-8 8 8-8 8-8-8z M8 12l4-4 4 4-4 4-4-4z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
+    art: (
+      <svg width="150" height="150" viewBox="0 0 160 160" fill="none">
+        <path d="M 80 12 L 148 80 L 80 148 L 12 80 Z" stroke="#F59E0B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M 80 46 L 114 80 L 80 114 L 46 80 Z" stroke="#F59E0B" strokeWidth="2" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    key: "adesivo",
+    label: "Adesivo",
+    icon: (
+      <svg className="hero-chip-ico" viewBox="0 0 24 24" fill="none">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
+    art: (
+      <svg width="150" height="150" viewBox="0 0 160 160" fill="none">
+        <path d="M 80 14 L 136 47 L 136 113 L 80 146 L 24 113 L 24 47 Z" stroke="#F59E0B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M 80 44 L 112 62 L 112 98 L 80 116 L 48 98 L 48 62 Z" stroke="#F59E0B" strokeWidth="2" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    key: "corte",
+    label: "Corte",
+    icon: (
+      <svg className="hero-chip-ico" viewBox="0 0 24 24" fill="none">
+        <circle cx="6" cy="7" r="3" stroke="currentColor" strokeWidth="1.6" />
+        <circle cx="6" cy="17" r="3" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M8 9l12 8M8 15l12-8" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    ),
+    art: (
+      <svg width="150" height="150" viewBox="0 0 160 160" fill="none">
+        <circle cx="36" cy="46" r="28" stroke="#F59E0B" strokeWidth="2.5" />
+        <circle cx="36" cy="46" r="15" stroke="#F59E0B" strokeWidth="2" />
+        <circle cx="36" cy="114" r="28" stroke="#F59E0B" strokeWidth="2.5" />
+        <circle cx="36" cy="114" r="15" stroke="#F59E0B" strokeWidth="2" />
+        <path d="M 62 48 C 68 52 72 62 74 68 C 96 70 130 66 154 62 L 154 58 C 130 56 96 56 74 60 C 72 56 66 46 62 48 Z" stroke="#F59E0B" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M 62 112 C 68 108 72 98 74 92 C 96 90 130 94 154 98 L 154 102 C 130 104 96 104 74 100 C 72 104 66 114 62 112 Z" stroke="#F59E0B" strokeWidth="2.2" strokeLinejoin="round" />
+        <circle cx="74" cy="80" r="8" stroke="#F59E0B" strokeWidth="2.2" />
+        <circle cx="74" cy="80" r="3.5" fill="#F59E0B" />
+      </svg>
+    ),
+  },
+  {
+    key: "sublimacao",
+    label: "Sublimação",
+    icon: (
+      <svg className="hero-chip-ico" viewBox="0 0 24 24" fill="none">
+        <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6v-7z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
+    art: (
+      <svg width="150" height="150" viewBox="0 0 160 160" fill="none">
+        <rect x="18" y="10" width="124" height="38" rx="8" stroke="#F59E0B" strokeWidth="2.5" />
+        <path d="M 50 56 Q 60 44 70 56" stroke="#F59E0B" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <path d="M 90 56 Q 100 44 110 56" stroke="#F59E0B" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <path d="M 58 72 L 22 86 L 34 108 L 52 102 L 52 150 L 108 150 L 108 102 L 126 108 L 138 86 L 102 72 Q 80 58 58 72 Z" stroke="#F59E0B" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M 68 74 Q 80 90 92 74" stroke="#F59E0B" strokeWidth="2.5" fill="none" />
+      </svg>
+    ),
+  },
+]
 
 export function LandingHero() {
-  const [loading, setLoading] = useState(false)
-  const [diagnostico, setDiagnostico] = useState<Diag | null>(null)
-  const [job, setJob] = useState<Job | null>(null)
+  const [active, setActive] = useState(0)
+  const artRef = useRef<HTMLDivElement>(null)
+  const showcaseRef = useRef<HTMLDivElement>(null)
+  const heroRef = useRef<HTMLElement>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const mx = useRef(0)
+  const my = useRef(0)
+  const isHovering = useRef(false)
+  const baseRY = useRef(0)
+  const rafId = useRef(0)
 
-  async function handleDiagnostico(imageBase64: string, useCase: UseCase) {
-    setLoading(true)
-    try {
-      const res = await fetch("/api/diagnostico", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64, useCase }),
-      })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error)
-      setJob(data.job)
-      setDiagnostico(data.diagnostico)
-    } catch (err) {
-      toast.error(String(err))
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    function tick() {
+      if (artRef.current) {
+        if (!isHovering.current) {
+          baseRY.current += 0.22
+          artRef.current.style.transform = `rotateY(${baseRY.current}deg)`
+        } else {
+          artRef.current.style.transform = `rotateY(${mx.current * 35}deg) rotateX(${-my.current * 22}deg)`
+        }
+      }
+      rafId.current = requestAnimationFrame(tick)
     }
-  }
+    rafId.current = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId.current)
+  }, [])
+
+  useEffect(() => {
+    const el = showcaseRef.current
+    if (!el) return
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect()
+      mx.current = (e.clientX - r.left - r.width / 2) / (r.width / 2)
+      my.current = (e.clientY - r.top - r.height / 2) / (r.height / 2)
+      isHovering.current = true
+    }
+    const onLeave = () => { isHovering.current = false }
+    el.addEventListener("mousemove", onMove)
+    el.addEventListener("mouseleave", onLeave)
+    return () => {
+      el.removeEventListener("mousemove", onMove)
+      el.removeEventListener("mouseleave", onLeave)
+    }
+  }, [])
+
+  useEffect(() => {
+    const hero = heroRef.current
+    const grid = gridRef.current
+    if (!hero || !grid) return
+    const onMove = (e: MouseEvent) => {
+      const r = hero.getBoundingClientRect()
+      grid.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%")
+      grid.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%")
+    }
+    document.addEventListener("mousemove", onMove)
+    return () => document.removeEventListener("mousemove", onMove)
+  }, [])
 
   return (
     <section
+      ref={heroRef}
       id="hero"
-      className="relative flex flex-col items-center justify-center overflow-hidden isolation-isolate"
-      style={{ minHeight: "100vh", padding: "140px 0 80px" }}
+      style={{
+        position: "relative",
+        padding: "140px 0 80px",
+        minHeight: "100vh",
+        overflow: "hidden",
+        isolation: "isolate",
+      }}
     >
-      {/* Grid background */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 0,
-          backgroundImage:
-            "linear-gradient(to right,rgba(90,90,100,.1) 1px,transparent 1px),linear-gradient(to bottom,rgba(90,90,100,.1) 1px,transparent 1px)",
-          backgroundSize: "48px 48px",
-          maskImage:
-            "linear-gradient(to bottom,transparent 0%,#000 18%,#000 68%,transparent 96%)",
-          WebkitMaskImage:
-            "linear-gradient(to bottom,transparent 0%,#000 18%,#000 68%,transparent 96%)",
-        }}
-      />
+      <div ref={gridRef} aria-hidden className="hero-bg-grid" />
+      <div aria-hidden className="hero-stars" />
+      <div aria-hidden className="hero-vignette" />
 
-      {/* Stars */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 0,
-          backgroundImage: `
-            radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.35),transparent 50%),
-            radial-gradient(1px 1px at 75% 18%,rgba(255,255,255,.4),transparent 50%),
-            radial-gradient(1.5px 1.5px at 45% 60%,rgba(245,158,11,.5),transparent 50%),
-            radial-gradient(1px 1px at 88% 70%,rgba(255,255,255,.3),transparent 50%),
-            radial-gradient(1px 1px at 12% 80%,rgba(255,255,255,.25),transparent 50%),
-            radial-gradient(1px 1px at 60% 85%,rgba(255,255,255,.3),transparent 50%),
-            radial-gradient(1px 1px at 30% 12%,rgba(255,255,255,.3),transparent 50%),
-            radial-gradient(1.2px 1.2px at 92% 40%,rgba(245,158,11,.45),transparent 50%),
-            radial-gradient(1px 1px at 8% 50%,rgba(255,255,255,.25),transparent 50%)
-          `,
-        }}
-      />
+      <div className="hero-inner">
+        <span className="hero-eyebrow-badge">
+          <span className="hero-eyebrow-dot" />
+          Escala suas vendas de personalizados
+        </span>
 
-      {/* Amber glow + vignette */}
-      <div
-        aria-hidden
-        style={{
-          position: "absolute",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 0,
-          background: `
-            radial-gradient(ellipse 60% 50% at 50% 40%,rgba(245,158,11,.08),transparent 70%),
-            radial-gradient(ellipse 100% 80% at 50% 100%,rgba(0,0,0,.9),transparent 60%)
-          `,
-        }}
-      />
+        <h1 className="hero-h1">
+          Sua arte de IA
+          <br />
+          ficou <span className="hero-accent">linda</span>.
+          <br />
+          O arquivo que a gráfica recusou, não.
+        </h1>
 
-      {/* Content */}
-      <div
-        className="relative flex flex-col items-center text-center w-full"
-        style={{ zIndex: 2, maxWidth: "1240px", margin: "0 auto", padding: "0 28px" }}
-      >
-        {!diagnostico ? (
-          <>
-            {/* Eyebrow */}
-            <span
-              className="inline-flex items-center gap-2.5 mt-20"
-              style={{
-                padding: "7px 14px",
-                border: "1px solid var(--line-2)",
-                borderRadius: "999px",
-                background: "rgba(255,255,255,.02)",
-                fontFamily: "var(--font-jetbrains-mono)",
-                fontSize: "11px",
-                letterSpacing: ".22em",
-                textTransform: "uppercase",
-                color: "var(--text-2)",
-              }}
-            >
-              <span
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "99px",
-                  background: "var(--amber)",
-                  boxShadow: "0 0 12px var(--amber)",
-                  flexShrink: 0,
-                }}
-              />
-              Escala suas vendas de personalizados
-            </span>
+        <p className="hero-sub">
+          Envie o PNG, diga para que vai usar e receba o{" "}
+          <strong style={{ color: "var(--text)", fontWeight: 600 }}>SVG pronto</strong> para
+          gráfica, plotter, Cricut ou sublimação.
+          <br />
+          Diagnóstico gratuito — sem cartão, sem cadastro.
+        </p>
 
-            {/* H1 */}
-            <h1
-              className="mt-6 mb-6"
-              style={{
-                fontFamily: "var(--font-syne)",
-                fontWeight: 700,
-                letterSpacing: "-.025em",
-                lineHeight: 1.02,
-                fontSize: "clamp(40px,6.2vw,84px)",
-                maxWidth: "18ch",
-                textWrap: "balance",
-              }}
-            >
-              Sua arte de IA
-              <br />
-              ficou{" "}
-              <span
-                style={{
-                  color: "transparent",
-                  WebkitTextStroke: "1.5px #F59E0B",
-                  fontStyle: "italic",
-                  display: "inline-block",
-                }}
-              >
-                linda
-              </span>
-              .<br />
-              O arquivo que a gráfica recusou, não.
-            </h1>
+        <div className="hero-cta-row">
+          <a href="#diag" className="hero-btn-amber">
+            Analisar minha arte grátis
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
+          <a href="#como" className="hero-btn-ghost">
+            Ver como funciona
+          </a>
+        </div>
 
-            {/* Sub */}
-            <p
-              className="mb-10"
-              style={{
-                color: "var(--text-2)",
-                fontSize: "clamp(15px,1.4vw,18px)",
-                maxWidth: "62ch",
-                textWrap: "pretty",
-              }}
-            >
-              Envie o PNG, diga para que vai usar e receba o{" "}
-              <strong style={{ color: "var(--text)", fontWeight: 600 }}>SVG pronto</strong> para
-              gráfica, plotter, Cricut ou sublimação.
-              <br />
-              Diagnóstico gratuito — sem cartão, sem cadastro.
-            </p>
+        <p className="hero-micro">
+          Sem cadastro · Sem cartão · Resultado em{" "}
+          <span style={{ color: "var(--amber)" }}>60s</span>
+        </p>
 
-            {/* Uploader */}
-            <div className="w-full max-w-2xl">
-              <Uploader onDiagnostico={handleDiagnostico} loading={loading} />
-            </div>
-
-            {/* Micro */}
-            <p
-              className="mt-6"
-              style={{
-                fontFamily: "var(--font-jetbrains-mono)",
-                fontSize: "12px",
-                color: "var(--text-3)",
-                letterSpacing: ".04em",
-              }}
-            >
-              Sem cadastro · Sem cartão · Resultado em{" "}
-              <span style={{ color: "var(--amber)" }}>60s</span>
-            </p>
-          </>
-        ) : (
-          <div className="w-full max-w-3xl">
-            <div className="mb-6">
-              <h2
-                style={{
-                  fontFamily: "var(--font-syne)",
-                  fontSize: "28px",
-                  fontWeight: 700,
-                  color: "var(--text)",
-                }}
-              >
-                Diagnóstico completo
-              </h2>
-              <p className="mt-1" style={{ color: "var(--text-2)" }}>
-                Sua imagem foi analisada. Confira os resultados antes de vetorizar.
-              </p>
-            </div>
-            <DiagnosticoResult
-              job={job!}
-              diagnostico={diagnostico}
-              userCredits={0}
-              onConfirm={() => {
-                toast.info("Faça login para vetorizar e baixar o arquivo.")
-                window.location.href = "/login"
-              }}
-              onBuyCredits={() => {
-                window.location.href = "/login"
-              }}
-            />
+        <div className="hero-chips">
+          {CHIPS.map((chip, i) => (
             <button
+              key={chip.key}
+              className={`hero-chip${active === i ? " is-on" : ""}`}
               onClick={() => {
-                setDiagnostico(null)
-                setJob(null)
+                baseRY.current = 0
+                setActive(i)
               }}
-              className="mt-6 text-sm transition-colors"
-              style={{ color: "var(--text-3)" }}
-              onMouseEnter={(e) =>
-                ((e.currentTarget as HTMLElement).style.color = "var(--text-2)")
-              }
-              onMouseLeave={(e) =>
-                ((e.currentTarget as HTMLElement).style.color = "var(--text-3)")
-              }
             >
-              ← Enviar outra imagem
+              {chip.icon}
+              {chip.label}
             </button>
+          ))}
+        </div>
+
+        <div ref={showcaseRef} className="hero-showcase">
+          <div
+            ref={artRef}
+            className="hero-showcase-art"
+            style={{ transformStyle: "preserve-3d", willChange: "transform" }}
+          >
+            <div className="hero-showcase-glow" />
+            <div key={active} className="hero-art-enter">
+              {CHIPS[active].art}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </section>
   )
