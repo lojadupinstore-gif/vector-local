@@ -1,3 +1,5 @@
+"use client"
+
 const USE_CASES = [
   {
     icon: (
