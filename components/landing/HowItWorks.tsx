@@ -1,30 +1,96 @@
+const STEPS = [
+  {
+    n: "01",
+    title: "Envie a arte.",
+    body: "Arraste o PNG, JPG ou WebP. Funciona com Midjourney, ChatGPT, Canva ou foto de tela.",
+    det: "↳ Aceita até 20 MB",
+  },
+  {
+    n: "02",
+    title: "Escolha o destino.",
+    body: "Camiseta, logo, adesivo, corte ou sublimação. Cada uso tem uma calibração diferente.",
+    det: "↳ 5 presets otimizados",
+  },
+  {
+    n: "03",
+    title: "Baixe o vetor.",
+    body: "SVG limpo + PNG transparente. Pronto para mandar para a gráfica sem volta.",
+    det: "↳ Download em 30–90s",
+  },
+]
+
 export function LandingHowItWorks() {
-  const steps = [
-    { number: "01", title: "Envie sua imagem", description: "PNG, JPG ou WebP de até 20MB. Drag & drop ou clique para selecionar." },
-    { number: "02", title: "Escolha o uso", description: "Logo, camiseta, adesivo, corte ou sublimação. A IA ajusta os parâmetros automaticamente." },
-    { number: "03", title: "Baixe o vetor", description: "SVG profissional pronto em menos de 60 segundos. Compatível com Illustrator, CorelDRAW e mais." },
-  ]
-
   return (
-    <section id="como-funciona" className="px-4 py-20 max-w-6xl mx-auto">
-      <div className="text-center mb-16">
-        <h2 className="text-3xl md:text-4xl font-bold text-zinc-100">Como funciona</h2>
-        <p className="text-zinc-400 mt-4">Três passos. Sessenta segundos. SVG profissional.</p>
-      </div>
+    <section id="como" style={{ padding: "120px 0" }}>
+      <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "0 28px" }}>
+        <div className="text-center mb-14">
+          <h2
+            style={{
+              fontFamily: "var(--font-syne)",
+              fontWeight: 700,
+              fontSize: "clamp(34px,4.4vw,56px)",
+              lineHeight: 1.04,
+              letterSpacing: "-.02em",
+              margin: "18px auto 14px",
+            }}
+          >
+            Três passos.
+            <br />
+            Sessenta segundos.
+          </h2>
+          <p style={{ color: "var(--text-2)", maxWidth: "60ch", margin: "0 auto", fontSize: "18px" }}>
+            Sem prompt complexo. Sem download de plugin. Sem aprender Illustrator.
+          </p>
+        </div>
 
-      <div className="relative">
-        {/* Linha conectora */}
-        <div className="hidden md:block absolute top-8 left-1/6 right-1/6 h-px bg-gradient-to-r from-transparent via-zinc-700 to-transparent" />
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {steps.map((step, i) => (
-            <div key={i} className="flex flex-col items-center text-center space-y-4">
-              <div className="relative w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
-                <span className="text-amber-400 font-bold text-lg">{step.number}</span>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-[22px]">
+          {STEPS.map((s) => (
+            <div
+              key={s.n}
+              className="rounded-[18px] p-9 relative"
+              style={{
+                background: "var(--bg-2)",
+                border: "1px solid var(--line)",
+              }}
+            >
+              <div
+                className="absolute top-[18px] right-6 select-none pointer-events-none"
+                style={{
+                  fontFamily: "var(--font-syne)",
+                  fontWeight: 700,
+                  fontSize: "96px",
+                  lineHeight: 0.85,
+                  color: "transparent",
+                  WebkitTextStroke: "1px var(--line-2)",
+                  letterSpacing: "-.04em",
+                }}
+              >
+                {s.n}
               </div>
-              <div>
-                <h3 className="font-semibold text-zinc-100 mb-2">{step.title}</h3>
-                <p className="text-zinc-400 text-sm leading-relaxed">{step.description}</p>
+              <h3
+                className="mt-[60px] mb-2"
+                style={{
+                  fontFamily: "var(--font-syne)",
+                  fontWeight: 600,
+                  fontSize: "22px",
+                  letterSpacing: "-.01em",
+                }}
+              >
+                {s.title}
+              </h3>
+              <p style={{ color: "var(--text-2)", fontSize: "15px" }}>{s.body}</p>
+              <div
+                className="mt-3.5 pt-3.5"
+                style={{
+                  fontFamily: "var(--font-jetbrains-mono)",
+                  fontSize: "11px",
+                  color: "var(--text-3)",
+                  letterSpacing: ".1em",
+                  textTransform: "uppercase",
+                  borderTop: "1px dashed var(--line-2)",
+                }}
+              >
+                {s.det}
               </div>
             </div>
           ))}

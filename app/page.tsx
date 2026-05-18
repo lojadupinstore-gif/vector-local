@@ -1,25 +1,37 @@
+import { LandingNav } from "@/components/landing/Nav"
 import { LandingHero } from "@/components/landing/Hero"
-import { LandingProblem } from "@/components/landing/Problem"
-import { LandingUseCases } from "@/components/landing/UseCases"
-import { LandingHowItWorks } from "@/components/landing/HowItWorks"
+import { LandingStrip } from "@/components/landing/Strip"
 import { LandingComparison } from "@/components/landing/Comparison"
+import { LandingProblem } from "@/components/landing/Problem"
+import { LandingHowItWorks } from "@/components/landing/HowItWorks"
+import { LandingUseCases } from "@/components/landing/UseCases"
+import { LandingDiagnostico } from "@/components/landing/Diagnostico"
+import { LandingTestimonials } from "@/components/landing/Testimonials"
 import { LandingPricing } from "@/components/landing/Pricing"
+import { LandingGuarantee } from "@/components/landing/Guarantee"
 import { LandingFAQ } from "@/components/landing/FAQ"
 import { LandingCTA } from "@/components/landing/CTA"
-import { LandingNav } from "@/components/landing/Nav"
+import { LandingFooter } from "@/components/landing/Footer"
 
 export default function HomePage() {
   return (
-    <main className="flex flex-col min-h-screen bg-zinc-950">
+    <>
       <LandingNav />
-      <LandingHero />
-      <LandingProblem />
-      <LandingUseCases />
-      <LandingHowItWorks />
-      <LandingComparison />
-      <LandingPricing />
-      <LandingFAQ />
-      <LandingCTA />
-    </main>
+      <main>
+        <LandingHero />
+        <LandingStrip />
+        <LandingComparison />
+        <LandingProblem />
+        <LandingHowItWorks />
+        <LandingUseCases />
+        <LandingDiagnostico />
+        <LandingTestimonials />
+        <LandingPricing />
+        <LandingGuarantee />
+        <LandingFAQ />
+        <LandingCTA />
+      </main>
+      <LandingFooter />
+    </>
   )
 }

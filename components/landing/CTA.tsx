@@ -1,35 +1,94 @@
-"use client"
-
-import { Uploader } from "@/components/vetorizador/Uploader"
-import { toast } from "sonner"
-import type { UseCase } from "@/types"
-
 export function LandingCTA() {
-  async function handleDiagnostico(imageBase64: string, useCase: UseCase) {
-    toast.info("Role até o topo para ver o resultado do diagnóstico!")
-    window.scrollTo({ top: 0, behavior: "smooth" })
-  }
-
   return (
-    <section className="px-4 py-24 text-center">
-      <div className="max-w-2xl mx-auto space-y-8">
-        <div>
-          <h2 className="text-3xl md:text-4xl font-bold text-zinc-100">
-            Analise sua primeira arte <span className="text-amber-400">grátis.</span>{" "}
-            <span className="text-zinc-500">Sem cartão.</span>
-          </h2>
-          <p className="text-zinc-400 mt-4">
-            Veja exatamente o que vai acontecer com sua imagem antes de qualquer pagamento.
-          </p>
-        </div>
+    <section
+      id="cta"
+      className="text-center relative overflow-hidden"
+      style={{
+        padding: "140px 0 120px",
+        borderTop: "1px solid var(--line)",
+        background:
+          "radial-gradient(ellipse 50% 60% at 50% 0%,rgba(245,158,11,.1),transparent 70%)",
+      }}
+    >
+      <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "0 28px" }}>
+        <span
+          style={{
+            fontFamily: "var(--font-jetbrains-mono)",
+            fontSize: "12px",
+            letterSpacing: ".22em",
+            textTransform: "uppercase",
+            color: "var(--text-3)",
+          }}
+        >
+          // 11 — Bora?
+        </span>
 
-        <Uploader onDiagnostico={handleDiagnostico} />
+        <h2
+          className="mt-4 mb-5"
+          style={{
+            fontFamily: "var(--font-syne)",
+            fontWeight: 700,
+            fontSize: "clamp(40px,6vw,84px)",
+            lineHeight: 1.02,
+            letterSpacing: "-.025em",
+            maxWidth: "18ch",
+            margin: "16px auto 22px",
+            textWrap: "balance",
+          }}
+        >
+          Você já tem a arte.
+          <br />
+          Agora precisa do{" "}
+          <span style={{ fontStyle: "italic", color: "var(--amber)" }}>arquivo</span>.
+        </h2>
 
-        <p className="text-zinc-600 text-sm">
-          Ao continuar, você concorda com nossos{" "}
-          <a href="#" className="text-zinc-500 hover:text-zinc-300 underline">Termos de Uso</a>{" "}
-          e{" "}
-          <a href="#" className="text-zinc-500 hover:text-zinc-300 underline">Política de Privacidade</a>.
+        <p
+          style={{
+            color: "var(--text-2)",
+            fontSize: "18px",
+            maxWidth: "55ch",
+            margin: "0 auto 36px",
+          }}
+        >
+          Diagnóstico gratuito. Primeiro vetor por conta da casa. Sem cartão na hora.
+          <br />
+          Se o resultado for ruim, você não pagou nada para descobrir.
+        </p>
+
+        <a
+          href="#hero"
+          className="inline-flex items-center gap-2.5 rounded-full font-semibold transition-all hover:-translate-y-px"
+          style={{
+            fontSize: "17px",
+            padding: "22px 36px",
+            background: "var(--amber)",
+            color: "#1A1306",
+            fontFamily: "var(--font-manrope)",
+          }}
+        >
+          Analisar minha arte gratuitamente
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M5 12h14m-6-6 6 6-6 6"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </a>
+
+        <p
+          className="mt-[18px]"
+          style={{
+            fontFamily: "var(--font-jetbrains-mono)",
+            fontSize: "12px",
+            color: "var(--text-3)",
+            letterSpacing: ".04em",
+          }}
+        >
+          Sem compromisso · Resultado em{" "}
+          <span style={{ color: "var(--amber)" }}>60s</span>
         </p>
       </div>
     </section>

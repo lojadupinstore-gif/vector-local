@@ -2,91 +2,387 @@
 
 import { useState } from "react"
 import { Check } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { CREDIT_PACKS, PLANS, formatBRL } from "@/lib/credits"
 
 const PLAN_FEATURES: Record<string, string[]> = {
-  ESSENCIAL: ["40 créditos/mês", "Downloads por 90 dias", "Todos os casos de uso", "Suporte por email"],
-  PRO: ["100 créditos/mês", "Downloads por 90 dias", "Todos os casos de uso", "Suporte prioritário", "API access"],
-  STUDIO: ["250 créditos/mês", "Downloads ilimitados", "Todos os casos de uso", "Suporte dedicado", "API access", "White-label"],
+  ESSENCIAL: [
+    "Histórico por 90 dias",
+    "Presets por finalidade",
+    "SVG + PNG transparente",
+    "Cancele quando quiser",
+  ],
+  PRO: [
+    "Tudo do Essencial",
+    "Prioridade no processamento",
+    "Auditoria de qualidade por IA",
+    "Suporte com prioridade",
+  ],
+  STUDIO: [
+    "Tudo do Pro",
+    "Múltiplos perfis de equipe",
+    "Exportação em lote",
+    "SLA de resposta 4h úteis",
+  ],
+}
+
+const PLAN_LABELS: Record<string, string> = {
+  ESSENCIAL: "Essencial",
+  PRO: "Pro",
+  STUDIO: "Studio",
 }
 
 export function LandingPricing() {
   const [tab, setTab] = useState<"avulso" | "assinatura">("avulso")
 
   return (
-    <section id="precos" className="px-4 py-20 max-w-6xl mx-auto">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl md:text-4xl font-bold text-zinc-100">Preços simples e transparentes</h2>
-        <p className="text-zinc-400 mt-4">Pague só pelo que usar, ou assine e economize.</p>
+    <section id="precos" style={{ padding: "56px 0 120px" }}>
+      <div style={{ maxWidth: "1240px", margin: "0 auto", padding: "0 28px" }}>
+        <div className="text-center mb-10">
+          <h2
+            style={{
+              fontFamily: "var(--font-syne)",
+              fontWeight: 700,
+              fontSize: "clamp(34px,4.4vw,56px)",
+              lineHeight: 1.04,
+              letterSpacing: "-.02em",
+              margin: "18px auto 14px",
+            }}
+          >
+            Diagnóstico grátis.
+            <br />
+            Você decide quando paga.
+          </h2>
+          <p style={{ color: "var(--text-2)", maxWidth: "60ch", margin: "0 auto", fontSize: "18px" }}>
+            Avulso para uso pontual. Assinatura para quem trabalha com personalizado todo dia.
+          </p>
+        </div>
 
-        <div className="inline-flex bg-zinc-900 border border-zinc-800 rounded-xl p-1 mt-6 gap-1">
-          {(["avulso", "assinatura"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`px-5 py-2 rounded-lg text-sm font-medium transition-all capitalize ${
-                tab === t ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:text-zinc-200"
-              }`}
+        {/* Tabs */}
+        <div className="flex justify-center mb-12">
+          <div
+            className="inline-flex gap-1 rounded-full p-1"
+            style={{ border: "1px solid var(--line)", background: "var(--bg-2)" }}
+          >
+            {(["avulso", "assinatura"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className="rounded-full font-semibold text-sm transition-all capitalize"
+                style={{
+                  padding: "11px 26px",
+                  fontFamily: "var(--font-manrope)",
+                  background: tab === t ? "var(--text)" : "transparent",
+                  color: tab === t ? "#0A0A0A" : "var(--text-2)",
+                }}
+              >
+                {t === "avulso" ? "Avulso" : "Assinatura"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Avulso table */}
+        {tab === "avulso" && (
+          <div
+            className="rounded-[18px] overflow-hidden"
+            style={{ border: "1px solid var(--line)", background: "var(--bg-2)" }}
+          >
+            {/* Free rows */}
+            <div
+              className="grid items-center gap-6 px-7 py-[22px]"
+              style={{
+                gridTemplateColumns: "1fr auto auto",
+                borderBottom: "1px solid var(--line)",
+              }}
             >
-              {t === "avulso" ? "Créditos avulsos" : "Assinatura mensal"}
-            </button>
-          ))}
-        </div>
-      </div>
+              <div>
+                <span
+                  style={{
+                    fontFamily: "var(--font-syne)",
+                    fontWeight: 600,
+                    fontSize: "17px",
+                  }}
+                >
+                  Diagnóstico gratuito
+                </span>
+                <span
+                  className="block mt-0.5"
+                  style={{ fontSize: "13px", color: "var(--text-3)" }}
+                >
+                  Ilimitado · sem cartão · sem cadastro
+                </span>
+              </div>
+              <span
+                style={{
+                  fontFamily: "var(--font-jetbrains-mono)",
+                  fontSize: "12px",
+                  color: "var(--text-3)",
+                  letterSpacing: ".08em",
+                }}
+              >
+                SEMPRE
+              </span>
+              <span
+                style={{
+                  fontFamily: "var(--font-syne)",
+                  fontSize: "22px",
+                  fontWeight: 700,
+                  color: "var(--amber)",
+                  minWidth: "100px",
+                  textAlign: "right",
+                }}
+              >
+                Grátis
+              </span>
+            </div>
 
-      {tab === "avulso" ? (
-        <div className="grid md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-          {CREDIT_PACKS.map((pack) => (
-            <Card key={pack.id} className="border-zinc-800 hover:border-amber-500/30 transition-colors">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-2xl font-bold text-amber-400">{pack.credits} créditos</CardTitle>
-                <p className="text-zinc-400 text-sm">{formatBRL(Math.round(pack.priceBRL / pack.credits))}/crédito</p>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <p className="text-3xl font-bold text-zinc-100">{formatBRL(pack.priceBRL)}</p>
-                <Button variant="outline" className="w-full" asChild>
-                  <a href="/login">Comprar</a>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-3 gap-6">
-          {(["ESSENCIAL", "PRO", "STUDIO"] as const).map((planName) => {
-            const plan = PLANS[planName]
-            const isPro = planName === "PRO"
-            return (
-              <Card key={planName} className={`border-zinc-800 ${isPro ? "border-amber-500/50 ring-1 ring-amber-500/20" : ""}`}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-zinc-100">{planName}</CardTitle>
-                    {isPro && <Badge variant="default">Popular</Badge>}
+            <div
+              className="grid items-center gap-6 px-7 py-[22px]"
+              style={{
+                gridTemplateColumns: "1fr auto auto",
+                borderBottom: "1px solid var(--line)",
+              }}
+            >
+              <div>
+                <span
+                  style={{
+                    fontFamily: "var(--font-syne)",
+                    fontWeight: 600,
+                    fontSize: "17px",
+                  }}
+                >
+                  1 crédito de boas-vindas
+                </span>
+                <span
+                  className="block mt-0.5"
+                  style={{ fontSize: "13px", color: "var(--text-3)" }}
+                >
+                  Vem ativado no cadastro
+                </span>
+              </div>
+              <span
+                style={{
+                  fontFamily: "var(--font-jetbrains-mono)",
+                  fontSize: "12px",
+                  color: "var(--text-3)",
+                  letterSpacing: ".08em",
+                }}
+              >
+                ON SIGNUP
+              </span>
+              <span
+                style={{
+                  fontFamily: "var(--font-syne)",
+                  fontSize: "22px",
+                  fontWeight: 700,
+                  color: "var(--amber)",
+                  minWidth: "100px",
+                  textAlign: "right",
+                }}
+              >
+                Grátis
+              </span>
+            </div>
+
+            {/* Pack rows */}
+            {CREDIT_PACKS.map((pack, i) => {
+              const isHot = i === 1
+              return (
+                <div
+                  key={pack.id}
+                  className="grid items-center gap-6 px-7 py-[22px]"
+                  style={{
+                    gridTemplateColumns: "1fr auto auto",
+                    borderBottom:
+                      i < CREDIT_PACKS.length - 1 ? "1px solid var(--line)" : "none",
+                    background: isHot
+                      ? "linear-gradient(90deg,var(--amber-soft),transparent)"
+                      : undefined,
+                  }}
+                >
+                  <div>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-syne)",
+                        fontWeight: 600,
+                        fontSize: "17px",
+                      }}
+                    >
+                      {pack.credits} créditos
+                      {isHot && (
+                        <span
+                          className="ml-2.5 align-middle"
+                          style={{
+                            fontFamily: "var(--font-jetbrains-mono)",
+                            fontSize: "10px",
+                            letterSpacing: ".18em",
+                            color: "var(--amber)",
+                            background: "var(--amber-soft)",
+                            border: "1px solid var(--amber)",
+                            padding: "3px 8px",
+                            borderRadius: "99px",
+                            textTransform: "uppercase",
+                          }}
+                        >
+                          Mais pedido
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      className="block mt-0.5"
+                      style={{ fontSize: "13px", color: "var(--text-3)" }}
+                    >
+                      {formatBRL(Math.round(pack.priceBRL / pack.credits))}/crédito
+                    </span>
                   </div>
-                  <p className="text-amber-400 font-bold text-3xl">{formatBRL(plan.priceBRL!)}<span className="text-zinc-500 text-base font-normal">/mês</span></p>
-                  <p className="text-zinc-400 text-sm">{plan.monthlyCredits} créditos/mês</p>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2">
-                    {PLAN_FEATURES[planName].map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-sm text-zinc-300">
-                        <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button className={`w-full ${!isPro ? "variant-outline" : ""}`} asChild>
-                    <a href="/login">Assinar {planName}</a>
-                  </Button>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-      )}
+                  <span
+                    style={{
+                      fontFamily: "var(--font-jetbrains-mono)",
+                      fontSize: "12px",
+                      color: "var(--text-3)",
+                      letterSpacing: ".08em",
+                    }}
+                  >
+                    {formatBRL(Math.round(pack.priceBRL / pack.credits))}/un
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-syne)",
+                      fontSize: "22px",
+                      fontWeight: 700,
+                      color: "var(--text)",
+                      minWidth: "100px",
+                      textAlign: "right",
+                    }}
+                  >
+                    {formatBRL(pack.priceBRL)}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Assinatura plans */}
+        {tab === "assinatura" && (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-[18px]">
+              {(["ESSENCIAL", "PRO", "STUDIO"] as const).map((planName) => {
+                const plan = PLANS[planName]
+                const isPro = planName === "PRO"
+                return (
+                  <div
+                    key={planName}
+                    className="rounded-[18px] px-7 py-9 relative"
+                    style={{
+                      border: isPro ? "1px solid var(--amber)" : "1px solid var(--line)",
+                      background: isPro
+                        ? "linear-gradient(180deg,rgba(245,158,11,.06),var(--bg-2) 60%)"
+                        : "var(--bg-2)",
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily: "var(--font-jetbrains-mono)",
+                        fontSize: "11px",
+                        color: isPro ? "var(--amber)" : "var(--text-3)",
+                        letterSpacing: ".18em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {isPro ? "Pro · Recomendado" : PLAN_LABELS[planName]}
+                    </div>
+
+                    <h3
+                      className="mt-2 mb-1"
+                      style={{
+                        fontFamily: "var(--font-syne)",
+                        fontSize: "30px",
+                        fontWeight: 700,
+                        letterSpacing: "-.02em",
+                      }}
+                    >
+                      {PLAN_LABELS[planName]}
+                    </h3>
+
+                    <div
+                      className="mt-3.5 mb-1"
+                      style={{
+                        fontFamily: "var(--font-syne)",
+                        fontSize: "38px",
+                        fontWeight: 700,
+                        letterSpacing: "-.02em",
+                      }}
+                    >
+                      {formatBRL(Math.round(plan.priceBRL! * 100))}
+                      <sub
+                        style={{
+                          fontFamily: "var(--font-manrope)",
+                          fontSize: "14px",
+                          color: "var(--text-3)",
+                          fontWeight: 500,
+                          verticalAlign: "baseline",
+                        }}
+                      >
+                        /mês
+                      </sub>
+                    </div>
+
+                    <div
+                      className="mb-6 pb-6"
+                      style={{
+                        color: "var(--text-2)",
+                        fontSize: "14px",
+                        borderBottom: "1px dashed var(--line-2)",
+                      }}
+                    >
+                      {plan.monthlyCredits} créditos / mês
+                    </div>
+
+                    <ul className="flex flex-col gap-2.5 mb-7 list-none">
+                      {PLAN_FEATURES[planName].map((f) => (
+                        <li key={f} className="flex gap-2.5 text-sm" style={{ color: "var(--text-2)" }}>
+                          <Check
+                            size={16}
+                            style={{ color: "var(--amber)", flexShrink: 0, marginTop: "2px" }}
+                          />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <a
+                      href="/login"
+                      className="flex items-center justify-center w-full rounded-full font-semibold text-sm transition-all hover:-translate-y-px"
+                      style={{
+                        padding: "13px 22px",
+                        background: isPro ? "var(--amber)" : "transparent",
+                        color: isPro ? "#1A1306" : "var(--text)",
+                        border: isPro ? "none" : "1px solid var(--line-2)",
+                        fontFamily: "var(--font-manrope)",
+                      }}
+                    >
+                      {isPro ? `Assinar Pro` : `Assinar ${PLAN_LABELS[planName]}`}
+                    </a>
+                  </div>
+                )
+              })}
+            </div>
+
+            <p
+              className="text-center mt-6"
+              style={{
+                fontFamily: "var(--font-jetbrains-mono)",
+                fontSize: "11px",
+                color: "var(--text-3)",
+                letterSpacing: ".1em",
+              }}
+            >
+              CRÉDITOS NÃO ACUMULAM ENTRE MESES · CANCELE QUANDO QUISER · SEM MULTA
+            </p>
+          </>
+        )}
+      </div>
     </section>
   )
 }
