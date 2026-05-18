@@ -6,6 +6,8 @@ from PIL import Image
 
 app = FastAPI()
 
+MAX_DIM = 1500
+
 USECASE_DEFAULTS = {
     "LOGO":       dict(colormode="color",  hierarchical="stacked", mode="polygon", filter_speckle=4,  color_precision=8,  layer_difference=16),
     "CAMISETA":   dict(colormode="color",  hierarchical="stacked", mode="spline",  filter_speckle=6,  color_precision=6,  layer_difference=20),
@@ -39,6 +41,9 @@ async def vectorize(
         img = Image.open(io.BytesIO(raw)).convert("RGBA")
     except Exception:
         raise HTTPException(status_code=400, detail="Imagem inválida")
+
+    if img.width > MAX_DIM or img.height > MAX_DIM:
+        img.thumbnail((MAX_DIM, MAX_DIM), Image.LANCZOS)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
