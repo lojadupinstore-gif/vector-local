@@ -8,7 +8,11 @@ const SESSION_COOKIE =
     ? "__Secure-authjs.session-token"
     : "authjs.session-token"
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
+  if (process.env.SKIP_AUTH === "true") {
+    return NextResponse.next()
+  }
+
   const { pathname } = request.nextUrl
 
   if (PROTECTED_PATHS.some((p) => pathname.startsWith(p))) {

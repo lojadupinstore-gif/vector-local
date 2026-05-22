@@ -44,3 +44,12 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
+
+# local dev
+dev.db
+dev.db-shm
+dev.db-wal
+/public/uploads/
+
+# claude code
+.claude/

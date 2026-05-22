@@ -13,6 +13,15 @@ export async function vectorizeImage(
   quality: Quality,
   diag?: DiagData
 ): Promise<string> {
+  if (process.env.VTRACER_STUB === "true") {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" rx="8" fill="#f1f5f9"/>
+  <circle cx="100" cy="80" r="40" fill="none" stroke="#6366f1" stroke-width="3"/>
+  <path d="M70 130 Q100 110 130 130" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+  <text x="100" y="170" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#94a3b8">STUB · ${useCase} · ${quality}</text>
+</svg>`
+  }
+
   const vtracerUrl = process.env.VTRACER_SERVICE_URL
   if (!vtracerUrl) throw new Error("VTRACER_SERVICE_URL não configurada")
 

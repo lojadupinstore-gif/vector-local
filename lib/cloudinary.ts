@@ -1,29 +1,38 @@
-import { v2 as cloudinary } from "cloudinary"
+import { writeFile, mkdir } from "fs/promises"
+import path from "path"
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  secure: true,
-})
+const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads")
 
-export { cloudinary }
+// Compatibility stub — not used directly in routes
+export const cloudinary = {}
 
 export async function uploadToCloudinary(
   data: string | Buffer,
   options: { folder: string; public_id?: string; resource_type?: "image" | "raw" | "video" | "auto" }
 ) {
-  const base64 = Buffer.isBuffer(data) ? data.toString("base64") : data
-  const mimePrefix = options.resource_type === "raw" ? "data:image/svg+xml;base64," : "data:image/png;base64,"
-  const dataUrl = base64.startsWith("data:") ? base64 : `${mimePrefix}${base64}`
+  const dir = path.join(UPLOAD_DIR, options.folder)
+  await mkdir(dir, { recursive: true })
 
-  return cloudinary.uploader.upload(dataUrl, {
-    folder: options.folder,
-    public_id: options.public_id,
-    resource_type: options.resource_type ?? "auto",
-  })
+  const id = options.public_id ?? `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
+  const ext = options.resource_type === "raw" ? "svg" : "png"
+  const filename = `${id}.${ext}`
+  const filepath = path.join(dir, filename)
+
+  let buffer: Buffer
+  if (Buffer.isBuffer(data)) {
+    buffer = data
+  } else {
+    buffer = Buffer.from(data.replace(/^data:[^;]+;base64,/, ""), "base64")
+  }
+
+  await writeFile(filepath, buffer)
+
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+  const secure_url = `${baseUrl}/uploads/${options.folder}/${filename}`
+
+  return { secure_url, public_id: `${options.folder}/${id}` }
 }
 
-export async function deleteFromCloudinary(publicId: string) {
-  return cloudinary.uploader.destroy(publicId)
+export async function deleteFromCloudinary(_publicId: string) {
+  return { result: "ok" }
 }

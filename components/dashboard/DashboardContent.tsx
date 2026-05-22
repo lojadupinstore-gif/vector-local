@@ -213,10 +213,10 @@ export function DashboardContent({ user, jobs: initialJobs }: DashboardContentPr
                             </span>
                           )}
                         </div>
-                        {job.valIssues && job.valIssues.length > 0 && (
+                        {job.valIssues && (job.valIssues as string[]).length > 0 && (
                           <>
                             <ul className="text-[10px] text-zinc-500 list-disc list-inside mb-2">
-                              {job.valIssues.map((issue, i) => (
+                              {(job.valIssues as string[]).map((issue, i) => (
                                 <li key={i}>{issue}</li>
                               ))}
                             </ul>

@@ -1,15 +1,49 @@
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai"
 import type { DiagnosticoResult } from "@/types"
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!)
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+const MODEL = "qwen/qwen3-vl-8b-instruct"
 
-export const geminiVision = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash",
-  safetySettings: [
-    { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
-    { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
-  ],
-})
+async function callVision(imageBase64: string, mimeType: string, prompt: string): Promise<string> {
+  const dataUrl = `data:${mimeType};base64,${imageBase64}`
+
+  const res = await fetch(OPENROUTER_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+      "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+      "X-Title": "VectorFy Local",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "image_url", image_url: { url: dataUrl } },
+            { type: "text", text: prompt },
+          ],
+        },
+      ],
+    }),
+  })
+
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`OpenRouter ${res.status}: ${err}`)
+  }
+
+  const data = await res.json()
+  return data.choices[0].message.content as string
+}
+
+function cleanJson(raw: string): string {
+  return raw
+    .replace(/<think>[\s\S]*?<\/think>/g, "")
+    .replace(/```json\n?/g, "")
+    .replace(/```\n?/g, "")
+    .trim()
+}
 
 const DIAGNOSTICO_PROMPT = `Você é um especialista em arte gráfica para impressão, estamparia, corte e identidade visual.
 Analise esta imagem e retorne SOMENTE um objeto JSON válido, sem markdown, sem blocos de código, sem explicações.
@@ -42,20 +76,13 @@ Regras:
 - summary deve ser amigável e em português`
 
 export async function analisarImagem(imageBase64: string, mimeType: string = "image/png"): Promise<DiagnosticoResult> {
-  const cleanBase64 = imageBase64.replace(/^data:[^;]+;base64,/, "")
-
-  const result = await geminiVision.generateContent([
-    { inlineData: { data: cleanBase64, mimeType } },
-    DIAGNOSTICO_PROMPT,
-  ])
-
-  const text = result.response.text().trim()
-  const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim()
+  const clean = imageBase64.replace(/^data:[^;]+;base64,/, "")
+  const text = await callVision(clean, mimeType, DIAGNOSTICO_PROMPT)
 
   try {
-    return JSON.parse(cleaned) as DiagnosticoResult
+    return JSON.parse(cleanJson(text)) as DiagnosticoResult
   } catch {
-    throw new Error(`Gemini retornou JSON inválido: ${cleaned.slice(0, 200)}`)
+    throw new Error(`OpenRouter retornou JSON inválido: ${cleanJson(text).slice(0, 200)}`)
   }
 }
 
@@ -88,20 +115,13 @@ export async function validarSVG(imageUrl: string): Promise<{
 }> {
   const response = await fetch(imageUrl)
   if (!response.ok) throw new Error("Erro ao buscar imagem para validação")
-  const arrayBuffer = await response.arrayBuffer()
-  const base64 = Buffer.from(arrayBuffer).toString("base64")
+  const base64 = Buffer.from(await response.arrayBuffer()).toString("base64")
 
-  const result = await geminiVision.generateContent([
-    { inlineData: { data: base64, mimeType: "image/png" } },
-    VALIDACAO_PROMPT,
-  ])
-
-  const text = result.response.text().trim()
-  const cleaned = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim()
+  const text = await callVision(base64, "image/png", VALIDACAO_PROMPT)
 
   try {
-    return JSON.parse(cleaned)
+    return JSON.parse(cleanJson(text))
   } catch {
-    throw new Error(`Gemini retornou JSON inválido na validação: ${cleaned.slice(0, 200)}`)
+    throw new Error(`OpenRouter retornou JSON inválido na validação: ${cleanJson(text).slice(0, 200)}`)
   }
 }

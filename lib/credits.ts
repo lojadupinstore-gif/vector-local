@@ -1,4 +1,4 @@
-import { Quality } from "@prisma/client"
+import type { Quality } from "@/types"
 
 export const CREDIT_COSTS: Record<Quality, number> = {
   PADRAO: 1,

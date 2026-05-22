@@ -1,8 +1,12 @@
 import type { Job, User, Purchase, Subscription } from "@prisma/client"
-import { Plan, JobStatus, UseCase, Quality } from "@prisma/client"
 
 export type { Job, User, Purchase, Subscription }
-export { Plan, JobStatus, UseCase, Quality }
+
+// Prisma enums como string literals — evita import de runtime de @prisma/client em client components
+export type Plan = "FREE" | "STARTER" | "PRO" | "STUDIO"
+export type JobStatus = "PENDING" | "DIAGNOSING" | "DIAGNOSED" | "PROCESSING" | "DONE" | "FAILED"
+export type UseCase = "LOGO" | "CAMISETA" | "ADESIVO" | "CORTE" | "SUBLIMACAO" | "PREMIUM"
+export type Quality = "PADRAO" | "SUPERIOR"
 
 export interface DiagnosticoResult {
   type: "logo" | "ilustracao" | "estampa" | "lettering" | "icone" | "foto" | "misto"

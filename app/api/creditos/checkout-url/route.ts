@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
-import { CREDIT_PACKS, SUBSCRIPTION_PLANS, buildCheckoutUrl } from "@/lib/cakto"
+import { prisma } from "@/lib/prisma"
+import { CREDIT_PACKS, SUBSCRIPTION_PLANS } from "@/lib/cakto"
 
+// Local mock: grants credits directly without going through Cakto payment
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user?.id) {
@@ -13,15 +15,29 @@ export async function POST(req: NextRequest) {
 
   const pack = CREDIT_PACKS.find((p) => p.id === productId)
   if (pack) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { credits: { increment: pack.credits } },
+    })
+    console.log(`[mock-payment] ${pack.credits} créditos → usuário ${userId}`)
     return NextResponse.json({
-      url: buildCheckoutUrl(pack.checkoutUrl, userId, pack.credits),
+      url: `/dashboard?mock_payment=ok&credits=${pack.credits}`,
+      mock: true,
+      creditsGranted: pack.credits,
     })
   }
 
   const plan = SUBSCRIPTION_PLANS.find((p) => p.key === productId)
   if (plan) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { credits: { increment: plan.credits } },
+    })
+    console.log(`[mock-payment] plano ${plan.key} → ${plan.credits} créditos → usuário ${userId}`)
     return NextResponse.json({
-      url: buildCheckoutUrl(plan.checkoutUrl, userId, plan.credits),
+      url: `/dashboard?mock_payment=ok&plan=${plan.key}`,
+      mock: true,
+      creditsGranted: plan.credits,
     })
   }
 

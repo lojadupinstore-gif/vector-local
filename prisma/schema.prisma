@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
 }
 
 model User {
@@ -30,12 +30,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -89,7 +89,7 @@ model Job {
   diagHasNoise    Boolean  @default(false)
   diagRisk        String?
   diagRecommended Quality?
-  diagWarnings    String[]
+  diagWarnings    Json     @default("[]")
   diagSummary     String?
 
   valFidelity    Int?
@@ -97,7 +97,7 @@ model Job {
   valPrintReady  Boolean?
   valCutReady    Boolean?
   valFileSize    Int?
-  valIssues      String[] @default([])
+  valIssues      Json     @default("[]")
 
   creditsUsed  Int      @default(0)
   processingMs Int?
